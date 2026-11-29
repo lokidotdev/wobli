@@ -150,3 +150,61 @@ export const numeral = (n: number, x: number, y: number, w: number, h: number): 
   const full = [...pts, ...Array.from({ length: 8 - pts.length }, () => pts[pts.length - 1])]
   return line(...full.map(([px, py]): Vec => [x + px, y + py]))
 }
+
+/** A bell hanging from 0 -116, 244 wide: dome and lip as separate slabs so the lip reads as its own part. */
+export const BELL = 'M-96 40C-94 -20 -80 -96 0 -98C80 -96 94 -20 96 40C108 46 120 54 122 66Q0 96 -122 66C-120 54 -108 46 -96 40Z'
+export const BELL_LIP = 'M-122 66Q0 96 122 66A9 9 0 0 1 124 84Q0 116 -124 84A9 9 0 0 1 -122 66Z'
+
+/** A price tag hanging point up: its tip at 0 34, 160 wide, bottom at 290. The string's hole sits at 0 84. */
+export const PRICE_TAG = poly([[0, 34], [80, 104], [80, 290], [-80, 290], [-80, 104]], [10, 14, 18, 18, 14])
+
+/** A shield centred on 0 0, 196 wide, point at the bottom; SHIELD_IN is its inset face. */
+export const SHIELD = 'M0 -118C34 -96 64 -88 98 -90C102 -10 76 62 0 110C-76 62 -102 -10 -98 -90C-64 -88 -34 -96 0 -118Z'
+export const SHIELD_IN = 'M0 -90C24 -74 46 -68 72 -68C72 -10 54 42 0 78C-54 42 -72 -10 -72 -68C-46 -68 -24 -74 0 -90Z'
+
+/** One curling arrow round a disc at c: an arc of radius r from `from` to `to` degrees with a white head at `to`. Pair two for a renew sign. */
+export const curl = ([cx, cy]: Vec, r: number, from: number, to: number): ReadonlyArray<Shape> => {
+  const b = (to * Math.PI) / 180
+  const tip: Vec = [cx + Math.cos(b) * r, cy + Math.sin(b) * r]
+  const [tx, ty, nx, ny] = [-Math.sin(b), Math.cos(b), Math.cos(b), Math.sin(b)]
+  return [
+    { d: arc(cx, cy, r, from, to - 8), line: 9 },
+    { d: poly([[tip[0] + tx * 18, tip[1] + ty * 18], [tip[0] - tx * 4 + nx * 16, tip[1] - ty * 4 + ny * 16], [tip[0] - tx * 4 - nx * 16, tip[1] - ty * 4 - ny * 16]], 2), fill: 'white', depth: 0.3 },
+  ]
+}
+
+/** A switch with its left edge at x, centred on y: grey track, the on colour growing out from under the knob as it slides
+ * across. Flips on at `on` over `len` frames and back off at `off`. */
+export const TOGGLE = { w: 82, h: 40, knob: 15 }
+export const toggle = (parent: string, x: number, y: number, on: number, len: number, off: number, color: Shape['fill'] = 'ok'): ReadonlyArray<Layer> => {
+  const { w, h, knob } = TOGGLE
+  const ty = y - h / 2
+  return [
+    {
+      parent,
+      shapes: [
+        { d: pill(x, ty, w, h), fill: 'grey', depth: 0.3 },
+        { d: outAndBack(pill(x, ty, h, h), pill(x, ty, w, h), on, len, off), fill: color, depth: 0.3 },
+      ],
+    },
+    { parent, p: outAndBack<Vec>([0, 0], [w - h, 0], on, len, off), shapes: [{ d: ellipse(x + h / 2, y, knob), fill: 'white', depth: 0.5 }] },
+  ]
+}
+
+/** A cloud slab about 0 0, 184 wide, its flat base at y 48. */
+export const CLOUD = 'M-84 48A40 40 0 0 1 -87 -28A54 54 0 0 1 15 -57A48 48 0 0 1 93 -13A33 33 0 0 1 84 48Z'
+
+/** Confetti thrown out from c on frame `at`: each bit springs to its offset, turning, a dot or a pill in its colour, staggered
+ * in threes; they pop away from `leave`, three frames apart. */
+export type Bit = readonly [Vec, Shape['fill'], number]
+export const confetti = (parent: string, c: Vec, bits: ReadonlyArray<Bit>, at: number, leave: number): ReadonlyArray<Layer> =>
+  bits.map(([v, fill, turn], i): Layer => {
+    const t = at + (i % 3) * 3
+    return {
+      parent,
+      a: c,
+      p: c,
+      m: [{ p: spring(v, t, 0.6), r: [[t, 0, EASY], [t + 40, turn]] }, ...popIn(t, leave + i * 3)],
+      shapes: i % 2 ? [{ d: ellipse(c[0], c[1], 9), fill, depth: 0.4 }] : [{ d: pill(c[0] - 16, c[1] - 7, 32, 14), fill, depth: 0.4 }],
+    }
+  })

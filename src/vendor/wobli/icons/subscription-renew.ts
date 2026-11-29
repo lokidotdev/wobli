@@ -1,7 +1,7 @@
 // Subscription Renew
-import { arc, ellipse, pill, poly, rect } from '../engine.ts'
+import { ellipse, pill, poly, rect } from '../engine.ts'
 import { SNAP } from '../motions.ts'
-import { checkBadge, EXT, FACE, facePoint, glow, LINE, outAndBack, popIn } from '../parts.ts'
+import { checkBadge, curl, EXT, FACE, facePoint, glow, LINE, outAndBack, popIn } from '../parts.ts'
 import type { Icon, Shape, Vec } from '../engine.ts'
 
 // The renew arrows on the calendar's corner turn one full cycle; as they come round, the card slides out from behind the
@@ -14,17 +14,6 @@ const SPIN = 6
 const OUT = 38 // the card starts out as the arrows come round
 const LANDED = 66 // the card lands: the charge
 const BACK = 132
-
-// one curling arrow round the disc: an arc from `from` to `to` degrees with its head at `to`
-const curl = ([cx, cy]: Vec, r: number, from: number, to: number): ReadonlyArray<Shape> => {
-  const b = (to * Math.PI) / 180
-  const tip: Vec = [cx + Math.cos(b) * r, cy + Math.sin(b) * r]
-  const [tx, ty, nx, ny] = [-Math.sin(b), Math.cos(b), Math.cos(b), Math.sin(b)]
-  return [
-    { d: arc(cx, cy, r, from, to - 8), line: 9 },
-    { d: poly([[tip[0] + tx * 18, tip[1] + ty * 18], [tip[0] - tx * 4 + nx * 16, tip[1] - ty * 4 + ny * 16], [tip[0] - tx * 4 - nx * 16, tip[1] - ty * 4 - ny * 16]], 2), fill: 'white', depth: 0.3 },
-  ]
-}
 
 const subscriptionRenew: Icon = {
   name: 'subscription-renew',
