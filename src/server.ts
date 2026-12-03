@@ -11,6 +11,7 @@
 import { createServerEntry } from '@tanstack/react-start/server-entry'
 import { createStartHandler, defaultStreamHandler } from '@tanstack/react-start/server'
 import { isEmbedPath } from '~/shared/config/site'
+import { proxyAnalytics } from '~/shared/lib/analytics-proxy'
 
 const startFetch = createStartHandler(defaultStreamHandler)
 
@@ -83,6 +84,9 @@ function secure(response: Response, request: Request): Response {
 
 export default createServerEntry({
   async fetch(request: Request, ...rest: unknown[]) {
+    // first-party analytics under /_e/ (shared/lib/analytics-proxy.ts), ahead of the page cache: never rendered or kept
+    const analytics = await proxyAnalytics(request)
+    if (analytics) return secure(analytics, request)
     return secure(await handle(request, rest), request)
   },
 } as Parameters<typeof createServerEntry>[0])

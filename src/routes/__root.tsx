@@ -5,14 +5,10 @@ import { settingsQuery } from '~/features/settings'
 import { applySiteStyle } from '~/features/style'
 import type { QueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
+import { analyticsScripts } from '~/shared/config/analytics'
 import { isEmbedPath, site } from '~/shared/config/site'
 import { SlushLayout } from '~/shared/ui/SlushChrome'
 import appCss from '~/styles/app.css?url'
-
-// Umami, only when both build variables are set (never in a plain local run or a fork without them).
-const umamiSrc = import.meta.env.VITE_UMAMI_SRC as string | undefined
-const umamiId = import.meta.env.VITE_UMAMI_WEBSITE_ID as string | undefined
-const analytics = umamiSrc && umamiId ? [{ src: umamiSrc, defer: true, 'data-website-id': umamiId }] : []
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // the admin's site-wide look, in place before any page renders (and again on the client, from the dehydrated data)
@@ -38,7 +34,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       { rel: 'manifest', href: '/manifest.webmanifest' },
     ],
-    scripts: analytics,
+    // Umami, through this site's own /_e proxy (shared/config/analytics.ts) so ad blockers don't drop it; production only
+    scripts: analyticsScripts,
   }),
   component: RootComponent,
   notFoundComponent: NotFoundPage,
