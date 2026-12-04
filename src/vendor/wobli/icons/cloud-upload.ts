@@ -1,7 +1,7 @@
 // Cloud Upload
 import { arc, ellipse, line, pill } from '../engine.ts'
 import { EASY, hop, IN, OUT, spring } from '../motions.ts'
-import { checkBadge, EXT, FACE, glow, laptop, LINE, outIn, popIn, sheet } from '../parts.ts'
+import { CLOUD, checkBadge, EXT, FACE, glow, laptop, LINE, outIn, popIn, sheet } from '../parts.ts'
 import type { Icon, Layer, Track, Vec } from '../engine.ts'
 
 // The file is thrown off the laptop, all speed up front along an arc, the cloud takes the hit with the spring, the progress
@@ -15,7 +15,6 @@ const cubic = (s: number): Vec => {
   const w = [u * u * u, 3 * u * u * s, 3 * u * s * s, s * s * s]
   return [w[0] * UP_FROM[0] + w[1] * c1[0] + w[2] * c2[0] + w[3] * UP_TO[0], w[0] * UP_FROM[1] + w[1] * c1[1] + w[2] * c2[1] + w[3] * UP_TO[1]]
 }
-const CLOUD = 'M-84 48A40 40 0 0 1 -87 -28A54 54 0 0 1 15 -57A48 48 0 0 1 93 -13A33 33 0 0 1 84 48Z'
 const ARRIVE = 62
 const PROGRESS: Track<number> = [[ARRIVE, 0, EASY], [114, 1], [146, 1, EASY], [168, 0]]
 

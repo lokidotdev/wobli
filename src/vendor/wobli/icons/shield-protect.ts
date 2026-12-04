@@ -1,14 +1,12 @@
 // Shield Protect
 import { arc, ellipse, line, star } from '../engine.ts'
 import { IN, OUT, SOFT, spring, springTurn, twinkle } from '../motions.ts'
-import { EXT, FACE, facePoint, glow, LINE, popIn, sheet, wave } from '../parts.ts'
+import { EXT, FACE, SHIELD, SHIELD_IN, facePoint, glow, LINE, popIn, sheet, wave } from '../parts.ts'
 import type { Icon, Layer, Motion, Shape, Vec } from '../engine.ts'
 
 // A bug dives at the shield from the top right, speeding up, and on the frame it strikes the shield takes the hit with the
 // spring and a ripple runs off the point of contact; the bug ricochets back out spinning and shrinks away. A second one comes
 // in from the lower left half a second later and bounces off the same way. The document behind barely feels it, a beat late.
-const SHIELD = 'M0 -118C34 -96 64 -88 98 -90C102 -10 76 62 0 110C-76 62 -102 -10 -98 -90C-64 -88 -34 -96 0 -118Z'
-const SHIELD_IN = 'M0 -90C24 -74 46 -68 72 -68C72 -10 54 42 0 78C-54 42 -72 -10 -72 -68C-46 -68 -24 -74 0 -90Z'
 const SH: Vec = [40, 36] // the shield's centre in the root
 const PIVOT: Vec = [40, 140] // the shield rocks on its point
 const HIT_1 = 8 // the first bug appears

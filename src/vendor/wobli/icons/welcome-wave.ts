@@ -1,8 +1,9 @@
 // Welcome Wave
-import { ellipse, line, pill, poly, rect } from '../engine.ts'
-import { EASY, spring, wiggle } from '../motions.ts'
-import { EXT, FACE, LINE, PHONE_SCREEN, facePoint, glow, hit, phoneBody, popIn } from '../parts.ts'
-import type { Icon, Layer, Shape, Vec } from '../engine.ts'
+import { line, pill, poly, rect } from '../engine.ts'
+import { wiggle } from '../motions.ts'
+import { EXT, FACE, LINE, PHONE_SCREEN, confetti, facePoint, glow, hit, phoneBody, popIn } from '../parts.ts'
+import type { Icon, Shape, Vec } from '../engine.ts'
+import type { Bit } from '../parts.ts'
 
 // A hand pops up out of the welcome screen from its wrist and waves: it rocks back, and on the first peak of the wave confetti
 // bursts out from behind the palm and the phone takes the hello with a small nudge. Two more taps of the wave settle it, the
@@ -22,7 +23,7 @@ const hand = (): ReadonlyArray<Shape> => [
 ]
 
 // confetti thrown from behind the palm: where it lands, its colour, how far it turns
-const BITS: ReadonlyArray<readonly [Vec, Shape['fill'], number]> = [
+const BITS: ReadonlyArray<Bit> = [
   [[-128, -70], 'gold', 40],
   [[112, -96], 'main', -30],
   [[-92, -136], 'main', 70],
@@ -52,16 +53,7 @@ const welcomeWave: Icon = {
         { d: pill(-24, -128, 48, 12), fill: 'ink', line: false },
       ],
     },
-    ...BITS.map(([v, c, turn], i): Layer => {
-      const at = HELLO + (i % 3) * 3
-      return {
-        parent: 'phone',
-        a: PALM_SEEN,
-        p: PALM_SEEN,
-        m: [{ p: spring(v, at, 0.6), r: [[at, 0, EASY], [at + 40, turn]] }, ...popIn(at, LEAVE - 12 + i * 3)],
-        shapes: i % 2 ? [{ d: ellipse(PALM_SEEN[0], PALM_SEEN[1], 9), fill: c, depth: 0.4 }] : [{ d: pill(PALM_SEEN[0] - 16, PALM_SEEN[1] - 7, 32, 14), fill: c, depth: 0.4 }],
-      }
-    }),
+    ...confetti('phone', PALM_SEEN, BITS, HELLO, LEAVE - 12),
     // the hand grows out of the screen from its wrist, waves on the hand preset, and pops back in
     { parent: 'phone', tilt: FACE, a: WRIST, p: WRIST, m: [wiggle, ...popIn(4, LEAVE)], shapes: hand() },
     glow('root', [150, -170], 24, popIn(HELLO + 4, LEAVE - 20)),

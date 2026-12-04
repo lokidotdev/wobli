@@ -1,7 +1,7 @@
 // Discount Tag
-import { ellipse, line, pill, poly } from '../engine.ts'
+import { ellipse, line, pill } from '../engine.ts'
 import { SOFT, springTurn } from '../motions.ts'
-import { EXT, FACE, LINE, glow, outAndBack, popIn } from '../parts.ts'
+import { EXT, FACE, LINE, PRICE_TAG, glow, outAndBack, popIn } from '../parts.ts'
 import type { Icon, Track, Vec } from '../engine.ts'
 
 // The % badge slaps onto the tag's corner and its hit kicks the tag out on its string; the tag swings home through rest on the
@@ -20,8 +20,6 @@ const DEAL = 68 // the new price lands
 const CLEAR = 132
 const SWING: Track<number> = [[HIT, 0, SOFT], ...springTurn(0, KICK, PACE, 12)]
 
-const tagBody = poly([[0, 34], [80, 104], [80, 290], [-80, 290], [-80, 104]], [10, 14, 18, 18, 14])
-
 const discountTag: Icon = {
   name: 'discount-tag',
   frames: 180,
@@ -38,7 +36,7 @@ const discountTag: Icon = {
       p: PIN,
       m: { r: SWING },
       shapes: [
-        { d: tagBody, fill: 'gold', depth: 1 },
+        { d: PRICE_TAG, fill: 'gold', depth: 1 },
         { d: ellipse(HOLE[0], HOLE[1], 16), fill: 'white', depth: 0.3 },
         { d: ellipse(HOLE[0], HOLE[1], 6), fill: 'ink', line: false },
         { d: line(PIN, HOLE), line: 6, round: true },

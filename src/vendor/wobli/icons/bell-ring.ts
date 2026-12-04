@@ -1,14 +1,12 @@
 // Bell Ring
 import { arc, ellipse, line, ring } from '../engine.ts'
 import { SOFT, springTurn, twinkle } from '../motions.ts'
-import { EXT, FACE, LINE, glow, outIn, popIn, wave } from '../parts.ts'
+import { BELL, BELL_LIP, EXT, FACE, LINE, glow, outIn, popIn, wave } from '../parts.ts'
 import type { Icon, Layer, Track, Vec } from '../engine.ts'
 
 // The bell is drawn back, let go, and rings: it swings through rest on the spring, each swing half the last. On the first
 // strike the count turns from 1 to 2, a ripple leaves the rim and a sparkle pops. The clapper and the count bubble trail the
 // bell by a few frames. After a long still hold the bubble clears and comes back as 1, ready for the next ring.
-const BELL = 'M-96 40C-94 -20 -80 -96 0 -98C80 -96 94 -20 96 40C108 46 120 54 122 66Q0 96 -122 66C-120 54 -108 46 -96 40Z'
-const LIP = 'M-122 66Q0 96 122 66A9 9 0 0 1 124 84Q0 116 -124 84A9 9 0 0 1 -122 66Z'
 const HANG: Vec = [0, -116] // where the bell hangs from: everything swings about it
 const COUNT: Vec = [88, -84]
 const [CX, CY] = COUNT
@@ -42,7 +40,7 @@ const bellRing: Icon = {
       shapes: [
         { d: ring(0, -116, 22, 9), fill: 'gold', depth: 0.6 },
         { d: BELL, fill: 'gold', depth: 1 },
-        { d: LIP, fill: 'gold', depth: 1 },
+        { d: BELL_LIP, fill: 'gold', depth: 1 },
         { d: arc(0, 6, 78, 196, 236), round: true },
       ],
     },

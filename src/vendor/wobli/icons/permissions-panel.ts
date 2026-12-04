@@ -1,6 +1,6 @@
 // Permissions Panel
 import { arc, ellipse, line, pill, rect } from '../engine.ts'
-import { EXT, FACE, LINE, glow, mapPin, outAndBack, popIn } from '../parts.ts'
+import { EXT, FACE, LINE, glow, mapPin, outAndBack, popIn, toggle } from '../parts.ts'
 import type { Icon, Layer, Shape, Vec } from '../engine.ts'
 
 // A permissions sheet lists camera, microphone and location. The camera switch flips on and its badge swells on the same frame,
@@ -13,9 +13,7 @@ const OFF = 116 // location starts off; the others follow LAG apart, last on fir
 const BUMP = 8 // the badge swells this long, and settles over BUMP + 4
 
 const ROWS = [-66, 10, 86]
-const TRACK = { x: 22, w: 82, h: 40 }
-const KNOB_R = 15
-const KNOB_TRAVEL = TRACK.w - TRACK.h
+const TRACK_X = 22
 const BADGE = { x: -74, s: 50 }
 
 // the three glyphs, drawn white on their badge, centred on the badge's middle
@@ -40,7 +38,6 @@ const row = (i: number): ReadonlyArray<Layer> => {
   const y = ROWS[i]
   const on = FLIP + i * LAG
   const off = OFF + (2 - i) * LAG
-  const ty = y - TRACK.h / 2
   const c: Vec = [BADGE.x, y]
   return [
     {
@@ -48,15 +45,9 @@ const row = (i: number): ReadonlyArray<Layer> => {
       shapes: [
         { d: line([-36, y - 8], [8, y - 8]) },
         { d: line([-36, y + 9], [i === 1 ? -6 : -16, y + 9]) },
-        { d: pill(TRACK.x, ty, TRACK.w, TRACK.h), fill: 'grey', depth: 0.3 },
-        { d: outAndBack(pill(TRACK.x, ty, TRACK.h, TRACK.h), pill(TRACK.x, ty, TRACK.w, TRACK.h), on, FLIP_LEN, off), fill: 'ok', depth: 0.3 },
       ],
     },
-    {
-      parent: 'panel',
-      p: outAndBack<Vec>([0, 0], [KNOB_TRAVEL, 0], on, FLIP_LEN, off),
-      shapes: [{ d: ellipse(TRACK.x + TRACK.h / 2, y, KNOB_R), fill: 'white', depth: 0.5 }],
-    },
+    ...toggle('panel', TRACK_X, y, on, FLIP_LEN, off),
     {
       // feedback on the cause: the badge swells on the frame its switch starts to move
       parent: 'panel',
