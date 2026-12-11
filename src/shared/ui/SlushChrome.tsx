@@ -147,7 +147,19 @@ function Foot() {
     <footer className="overflow-hidden bg-black text-white">
       <div className={cn(BAND, 'pt-16 sm:pt-20')}>
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
-          <p className="max-w-md text-[24px] leading-[1.2] font-medium">{site.description}</p>
+          <div className="flex max-w-md flex-col items-start gap-6">
+            <p className="text-[24px] leading-[1.2] font-medium">{site.description}</p>
+            <div className="flex flex-wrap gap-3">
+              <a href={site.githubSponsorsUrl} target="_blank" rel="noreferrer" className={cn(GHOST, SM)}>
+                <span aria-hidden className="text-slush-ember">♥</span>
+                Sponsor on GitHub
+              </a>
+              <a href={site.buyMeACoffeeUrl} target="_blank" rel="noreferrer" className={cn(GHOST, SM)}>
+                <span aria-hidden>☕</span>
+                Buy Me a Coffee
+              </a>
+            </div>
+          </div>
           <div className="grid grid-cols-2 gap-x-12 gap-y-8 sm:grid-cols-3">
             <FootNav label="Footer" title="Product">
               {PAGES.map((p) => (

@@ -10,6 +10,9 @@ export const site = {
   twitter: '@lokidotdev',
   repo: REPO,
   repoUrl: `https://github.com/${REPO}`,
+  // the creator's GitHub Sponsors profile, in the footer
+  githubSponsorsUrl: `https://github.com/sponsors/${REPO.split('/')[0]}`,
+  buyMeACoffeeUrl: 'https://buymeacoffee.com/loki.exe',
   // the creator's other sites, in the footer
   creator: [
     { href: 'https://designeng.tools', label: 'designeng.tools' },
