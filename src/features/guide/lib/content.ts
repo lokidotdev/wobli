@@ -81,27 +81,6 @@ const cardTap: Icon = {
   layers: [/* the card, the reader, the receipt, a sparkle */],
 }`
 
-/** Step 4. */
-export const RUN = `pnpm --filter wobli check card-tap
-pnpm --filter wobli poster card-tap`
-
-export const CHECKS = [
-  'Every colour is a role, not a hex code',
-  'Nothing touches the canvas edge on any frame',
-  'Shapes that morph have matching points',
-  'The last frame meets the first, so the loop has no jump',
-] as const
-
-/** Step 5: every way an illustration leaves the site, the same list as the editor's Export panel. */
-export const FORMATS = [
-  ['PNG', '512, 1024 or 2048 px. Transparent, or on your background.'],
-  ['SVG', 'Editable vectors. Save the file or paste it straight into Figma.'],
-  ['MP4', 'H.264 video at 480, 720 or 1080p, one to three loops. Plays everywhere.'],
-  ['WebM', 'VP9 video with a transparent background, for the web.'],
-  ['React', 'A component from the wobli package, for React and Next.js.'],
-  ['Embed', 'A hosted player in an iframe, for any site.'],
-] as const
-
 /**
  * The closer: what to change for a different look. Three kinds of change, two of each; `from` is what we use today and
  * `tries` are short enough to read as chips.

@@ -2,20 +2,20 @@ import { Link } from '@tanstack/react-router'
 import type { Palette, Style } from 'wobli'
 import { useEffect, useRef } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { GlobalStyleControls, randomPresetForVisit, useGlobalLook } from '~/features/style'
+import { randomPresetForVisit, useGlobalLook } from '~/features/style'
 import { LiveSticker, StickerCard, useFeatured, useShuffled } from '~/features/illustrations'
 import type { Illustration } from '~/features/illustrations'
-import { INSTALL } from '~/shared/config/site'
+import { INSTALL, site } from '~/shared/config/site'
 import { cn } from '~/shared/lib/cn'
 import { CopyButton } from '~/shared/ui/CopyButton'
-import { GitHubStar } from '~/shared/ui/GitHubStar'
 import { LetterSticker } from '~/shared/ui/LetterSticker'
-import { BAND, FILLED, GHOST, LG, SM, STAR_GHOST } from '~/shared/ui/slush'
+import { BAND, FILLED, GHOST, SM } from '~/shared/ui/slush'
 import { useLandingMotion } from '../hooks/useLandingMotion'
 import { GRID, HERO_COUNT } from '../lib/queries'
 import letterD from '../lib/letter-d'
 import letterI from '../lib/letter-i'
-import { BackedBy, HomeSponsors } from '~/features/sponsors'
+import { HomeSponsors } from '~/features/sponsors'
+import { StyleCard } from './StyleCard'
 
 // The landing page is a sticker book: pastel colour bands, crushed display type, black hairline
 // outlines, pills everywhere, no shadows and no gradients. The stickers are the site's own live illustrations, pinned around
@@ -89,7 +89,7 @@ function Ribbon({ d, motion, className, viewBox = '0 0 1440 600' }: { d: string 
     >
       {/* every outline first, then every fill, so one line's outline never crosses another's colour */}
       {lines.map((line) => (
-        <path key={line} d={line} vectorEffect="non-scaling-stroke" stroke="#000" style={{ strokeWidth: 'calc(var(--w) + 2px)' }} />
+        <path key={line} d={line} vectorEffect="non-scaling-stroke" stroke="var(--color-black)" style={{ strokeWidth: 'calc(var(--w) + 2px)' }} />
       ))}
       {lines.map((line) => (
         <path key={line} d={line} vectorEffect="non-scaling-stroke" stroke="currentColor" style={{ strokeWidth: 'var(--w)' }} />
@@ -98,10 +98,6 @@ function Ribbon({ d, motion, className, viewBox = '0 0 1440 600' }: { d: string 
   )
 }
 
-// The hero's ribbon is one line that goes round the headline, never behind it: a loop down the left edge, a long run
-// under the last line of type, then a loop up the right edge and out.
-const HERO_RIBBON =
-  'M-60 90 C 60 40 190 90 170 220 C 155 320 40 330 60 240 C 80 160 190 300 150 430 C 130 500 200 550 340 555 C 600 565 900 530 1100 550 C 1230 562 1330 520 1340 420 C 1350 320 1240 300 1235 380 C 1230 450 1340 430 1370 300 C 1395 190 1300 120 1500 60'
 const TAKE_RIBBON = 'M-60 420 C 160 560 330 330 250 190 C 190 80 50 150 120 270 C 220 440 560 60 800 90 C 1040 120 1060 500 1230 510 C 1390 520 1420 300 1300 280 C 1190 262 1190 420 1320 430 C 1400 436 1460 400 1500 360'
 
 const Spark = ({ className }: { className?: string }) => (
@@ -147,11 +143,14 @@ function Tape() {
 const HERO_PINS = [
   ['top-0 left-0 w-[25vw] max-w-[230px] sm:w-[16vw]', '-rotate-12'],
   ['top-0 right-0 w-[24vw] max-w-[220px] sm:w-[15vw]', 'rotate-[10deg]'],
-  // bottom left, from sm up; a phone has room for two stickers, so this one sits it out and the tags take the space
-  ['bottom-[-5%] left-[3%] w-[17vw] max-w-[240px] max-sm:hidden', 'rotate-[8deg]'],
+  // left of the first two lines, from sm up, clear of the wide bottom line; a phone has room for two stickers, so this one
+  // sits it out and the tags take the space
+  ['top-[34%] left-0 w-[11vw] max-w-[170px] max-sm:hidden', 'rotate-[8deg]'],
 ] as const
 
-const HEADLINE = [['Style'], ['it', 'live']]
+const HEADLINE = [['Animated'], ['isometric'], ['illustrations']]
+/** The letter that becomes the live sticker: the I that starts ISOMETRIC. */
+const STICKER_AT = HEADLINE[0]!.join('').length
 const LETTER_SLOTS = ['main', 'gold', 'ok', 'hot', 'deep'] as const
 const LETTER_TILT = [-7, 5, -4, 8, -6, 4, 7, -5, 6, -8, 5]
 
@@ -165,11 +164,9 @@ function Headline({ look }: { look: Style & { palette: Palette } }) {
   let n = 0
   return (
     <h1
-      aria-label="Animated isometric illustrations. Style it live"
-      className="relative text-center text-[clamp(4.5rem,19vw,17.25rem)] slush-display"
+      aria-label="Animated isometric illustrations"
+      className="relative text-center text-[clamp(2.25rem,11vw,10rem)] leading-[1.1]! slush-display"
     >
-      {/* the keyword line: the poster type below says nothing a search engine can use */}
-      <span className="mb-4 block text-[13px] leading-none slush-label sm:mb-6 sm:text-[15px]">Animated isometric illustrations</span>
       {HEADLINE.map((words, row) => (
         <span key={row} aria-hidden className="block">
           {words.map((word, w) => (
@@ -179,8 +176,8 @@ function Headline({ look }: { look: Style & { palette: Palette } }) {
                 {[...word].map((ch) => {
                   const i = n++
                   const style = { '--c': palette[LETTER_SLOTS[i % LETTER_SLOTS.length]!], '--r': `${LETTER_TILT[i % LETTER_TILT.length]}deg` } as CSSProperties
-                  // the I of LIVE is the pitch itself: a live sticker standing in the type, in the look picked below
-                  if (word === 'live' && ch === 'i') return <LetterSticker key={i} icon={letterI} look={look} label="I" enter={0.5} className="slush-letter mx-[0.02em] w-[0.46em]" style={style} />
+                  // the first I of ISOMETRIC is the pitch itself: a live sticker standing in the type, in the look picked below
+                  if (i === STICKER_AT) return <LetterSticker key={i} icon={letterI} look={look} label="I" enter={0.5} className="slush-letter mx-[0.02em] w-[0.46em]" style={style} />
                   return (
                     <span key={i} className="slush-letter" style={style}>
                       {ch}
@@ -196,24 +193,29 @@ function Headline({ look }: { look: Style & { palette: Palette } }) {
   )
 }
 
-function Hero({ items, look }: { items: ReadonlyArray<Illustration>; look: Style & { palette: Palette } }) {
+// the hover lives in app.css (.quiet-link): a drawn underline, plus a nudge for the star or arrow inside
+const QUIET_LINK = 'quiet-link'
+// the one big call to action a band gets; it gives on the press, not on release
+const PRIMARY_XL = 'h-14 px-8 text-[15px] transition-[background-color,scale] duration-100 active:scale-[0.97] motion-reduce:active:scale-100'
+
+function Hero({ items, sample, look }: { items: ReadonlyArray<Illustration>; sample?: Illustration; look: Style & { palette: Palette } }) {
   return (
     <section data-hero className="overflow-x-clip bg-slush-sky pt-(--nav-h)">
       <div className={cn(BAND, 'pt-4 pb-12 sm:pb-16')}>
-        <div className="relative pt-[27vw] pb-[9vw] sm:py-[12vw] lg:py-[9vw] min-[1440px]:py-[130px]">
-          <Ribbon d={HERO_RIBBON} motion="hero" className="text-slush-blue max-sm:hidden" />
+        {/* the gap under the headline is a third of the gap over it (that one counts the band's 1rem top padding too) */}
+        <div className="relative pt-[27vw] pb-[calc((27vw+1rem)/3)] sm:pt-[12vw] sm:pb-[calc((12vw+1rem)/3)] lg:pt-[9vw] lg:pb-[calc((9vw+1rem)/3)] min-[1440px]:pt-[130px] min-[1440px]:pb-[calc((130px+1rem)/3)]">
           {/* the headline and the facts stuck on it move as one */}
           <div data-hero-title className="relative">
             <Headline look={look} />
-            {/* each tag sits on the ribbon: the left loop, the right loop, and the run under the type */}
+            {/* the tags sit around the two short lines and over the top, never on the wide bottom line */}
             <Tags label="In short">
               <Tag motion="hero" className="max-sm:order-2 sm:top-[49%] sm:right-[2%]" fill="bg-slush-mint" tilt="rotate-[5deg] sm:rotate-[7deg]">
                 Free &amp; MIT
               </Tag>
-              <Tag motion="hero" className="max-sm:order-1 sm:top-[64%] sm:left-[1%]" fill="bg-slush-sunburst" tilt="-rotate-[5deg] sm:-rotate-[8deg]">
+              <Tag motion="hero" className="max-sm:order-1 sm:top-[-16%] sm:left-[22%]" fill="bg-slush-sunburst" tilt="-rotate-[5deg] sm:-rotate-[8deg]">
                 No account
               </Tag>
-              <Tag motion="hero" className="right-[24%] bottom-[-15%] max-sm:hidden" fill="bg-slush-lavender" tilt="-rotate-[4deg]">
+              <Tag motion="hero" className="top-[-16%] right-[22%] max-sm:hidden" fill="bg-slush-lavender" tilt="-rotate-[4deg]">
                 Drawn in code
               </Tag>
             </Tags>
@@ -223,28 +225,39 @@ function Hero({ items, look }: { items: ReadonlyArray<Illustration>; look: Style
           ))}
         </div>
 
-        <p className="mx-auto mt-6 max-w-3xl text-center text-[20px] leading-[1.2] font-medium text-balance sm:mt-8 sm:text-[24px]">
+        <p className="mx-auto max-w-3xl text-center text-[20px] leading-[1.2] font-medium text-balance sm:text-[24px]">
           Animated isometric illustrations you restyle in the browser. Pick a palette, set the outline and depth, then export a PNG or a
           component for React and Next.js.
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+        {/* one obvious action; the rest is a quiet line of text under it */}
+        <div className="mt-8 flex flex-col items-center gap-4">
           <Link
             to="/illustrations"
-            className={cn(FILLED, LG, 'slush-pill [--c:var(--color-slush-sunburst)] [--r:-2deg] hover:text-black focus-visible:text-black')}
+            className={cn(FILLED, PRIMARY_XL, 'slush-pill [--c:var(--color-slush-sunburst)] [--r:-2deg] hover:text-black focus-visible:text-black')}
           >
             Browse Illustrations
           </Link>
-          <GitHubStar size="lg" className={cn(STAR_GHOST, 'px-6! text-[14px]!')} />
-        </div>
-        <div className="mt-5 flex justify-center">
-          <BackedBy />
+          <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] font-medium text-black/60">
+            <a href={site.repoUrl} target="_blank" rel="noreferrer" className={QUIET_LINK}>
+              <span aria-hidden className="quiet-star">
+                ★
+              </span>{' '}
+              Star on GitHub
+            </a>
+            <span aria-hidden className="text-black/25">
+              ·
+            </span>
+            <Link to="/sponsors" className={QUIET_LINK}>
+              Become a sponsor{' '}
+              <span aria-hidden className="quiet-arrow">
+                →
+              </span>
+            </Link>
+          </p>
         </div>
 
-        {/* the pitch, made by touching it: this strip restyles every sticker on the page */}
-        <GlobalStyleControls
-          label="Try a Style"
-          className="mx-auto mt-10 max-w-5xl rounded-[30px] border border-black bg-white px-5 py-4 sm:mt-12 lg:rounded-full lg:px-6 lg:py-2.5"
-        />
+        {/* the pitch, made by touching it: this card restyles every sticker on the page */}
+        <StyleCard sample={sample} look={look} className="mx-auto mt-12 max-w-5xl sm:mt-14" />
       </div>
       <Tape />
     </section>
@@ -316,12 +329,7 @@ function Featured({ items, look }: { items: ReadonlyArray<Illustration>; look: S
             </span>
           </h2>
         </div>
-        <div data-rise className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-[24px] leading-[1.2] font-medium sm:text-[30px]">All of them, in your style.</p>
-          <Link to="/illustrations" className={cn(GHOST, SM)}>
-            Browse All Illustrations
-          </Link>
-        </div>
+        <p data-rise className="mt-5 text-[24px] leading-[1.2] font-medium sm:text-[30px]">All of them, in your style.</p>
         <div data-cards className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((it, i) => (
             // the wrapper is what the scroll motion deals in, so it stays put (keyed by slot) when a visit's random set
@@ -331,6 +339,11 @@ function Featured({ items, look }: { items: ReadonlyArray<Illustration>; look: S
               <StickerCard key={it.slug} illustration={it} look={look} offset={i * 20} />
             </div>
           ))}
+        </div>
+        <div className="mt-10 flex justify-center">
+          <Link to="/illustrations" className={cn(GHOST, SM)}>
+            Browse All Illustrations
+          </Link>
         </div>
       </div>
     </section>
@@ -369,21 +382,26 @@ function TakeHome({ pins, look }: { pins: ReadonlyArray<Illustration>; look: Sty
         <p className="mx-auto mt-6 max-w-2xl text-[20px] leading-[1.2] font-medium text-balance sm:text-[24px]">
           A transparent PNG, a React component, or a link to the look. Free and MIT, no account.
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-          <Link to="/illustrations" className={cn(FILLED, LG)}>
+        {/* as in the hero: one obvious action, then a quiet line with the docs and the install command */}
+        <div className="mt-8 flex flex-col items-center gap-4">
+          <Link to="/illustrations" className={cn(FILLED, PRIMARY_XL)}>
             Browse Illustrations
           </Link>
-          <Link to="/docs" className={cn(GHOST, LG)}>
-            Read the Docs
-          </Link>
-        </div>
-        {/* the fastest way home: the install line, one click from the clipboard */}
-        <div data-rise className="mx-auto mt-4 flex h-12 w-fit items-center gap-2 rounded-full border border-black bg-white pr-2 pl-5">
-          <code className="font-mono text-[14px] font-medium">
-            <span aria-hidden className="mr-2 select-none text-black/40">$</span>
-            {INSTALL}
-          </code>
-          <CopyButton variant="icon" text={INSTALL} label="Copy install command" />
+          <p data-rise className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] font-medium text-black/70">
+            <Link to="/docs" className={QUIET_LINK}>
+              Read the docs →
+            </Link>
+            <span aria-hidden className="text-black/30">
+              ·
+            </span>
+            {/* the fastest way home: the install line, one click from the clipboard */}
+            <CopyButton variant="inline" text={INSTALL} label="Copy install command">
+              <code className="font-mono text-[13px]">
+                <span aria-hidden className="mr-1.5 select-none text-black/40">$</span>
+                {INSTALL}
+              </code>
+            </CopyButton>
+          </p>
         </div>
       </div>
     </section>
@@ -413,7 +431,7 @@ export function LandingPage() {
 
   return (
     <div ref={root}>
-      <Hero items={items} look={look} />
+      <Hero items={items} sample={pick(3, 1)[0]} look={look} />
       <How items={pick(0, 3)} look={look} />
       <Featured items={shuffled?.length === GRID.length ? shuffled : grid} look={look} />
       <TakeHome pins={pick(4, 2)} look={look} />

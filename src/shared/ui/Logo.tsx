@@ -17,8 +17,10 @@ export function Logo({ className }: { className?: string }) {
  * Spread on the link that holds a <Logo>: while a mouse is over it the logo's colours step round its faces and the
  * outline thickens (data-shuffle, app.css). On leave the running cycle finishes first, so the colours land back on
  * their own faces instead of snapping. Touch never starts it: a tap would fire a stray hover before navigating.
+ * With no logo inside (the footer wordmark), `lettersOnly` stops it on the first letter's cycle instead: by then every
+ * later letter has already popped and settled.
  */
-export function useLogoShuffle() {
+export function useLogoShuffle({ lettersOnly = false }: { lettersOnly?: boolean } = {}) {
   const leaving = useRef(false)
   return {
     onPointerEnter: (e: PointerEvent<HTMLElement>) => {
@@ -31,7 +33,8 @@ export function useLogoShuffle() {
     },
     onAnimationIteration: (e: AnimationEvent<HTMLElement>) => {
       // the name's letters loop too, on their own offsets: only the logo's cycle decides when to stop
-      if (!leaving.current || !e.animationName.startsWith('logo-shuffle')) return
+      const ends = lettersOnly ? e.animationName === 'nav-letter-pop' && (e.target as HTMLElement).dataset.lead !== undefined : e.animationName.startsWith('logo-shuffle')
+      if (!leaving.current || !ends) return
       leaving.current = false
       delete e.currentTarget.dataset.shuffle
     },

@@ -43,7 +43,12 @@ function Nav() {
             </Link>
           ))}
         </nav>
-        <GitHubStar compact size="md" label="Star" className={cn(STAR_FILLED, 'slush-pill text-[13px]! [--c:var(--color-slush-blue)] [--r:-3deg] hover:text-black! focus-visible:text-black! max-sm:hidden')} />
+        <div className="flex items-center gap-1 max-sm:hidden">
+          <Link to="/sponsors" className={cn(GHOST, SM, 'slush-pill max-md:hidden')} style={{ '--c': sticker('ember'), '--r': '2deg' } as CSSProperties}>
+            Sponsor
+          </Link>
+          <GitHubStar compact size="md" label="Star" className={cn(STAR_FILLED, 'slush-pill text-[13px]! [--c:var(--color-slush-blue)] [--r:-3deg] hover:text-black! focus-visible:text-black!')} />
+        </div>
         <PhoneMenu />
       </div>
     </header>
@@ -143,6 +148,7 @@ function FootNav({ label, title, children }: { label: string; title: string; chi
 }
 
 function Foot() {
+  const shuffle = useLogoShuffle({ lettersOnly: true })
   return (
     <footer className="overflow-hidden bg-black text-white">
       <div className={cn(BAND, 'pt-16 sm:pt-20')}>
@@ -174,7 +180,7 @@ function Foot() {
                 Sponsor
               </Link>
             </FootNav>
-            <FootNav label="More from the creator" title="More from the Creator">
+            <FootNav label="More" title="More">
               {site.creator.map((l) => (
                 <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className={FOOT_LINK}>
                   {l.label}
@@ -194,9 +200,15 @@ function Foot() {
         <p className="mt-14 text-[13px] font-medium text-white/60">
           © {new Date().getFullYear()} {site.name}.
         </p>
-        {/* the wordmark as a slab, cropped by the bottom edge of the page */}
-        <p aria-hidden data-wordmark className="mt-6 -mb-[0.14em] text-center text-[22vw] text-white slush-display min-[1440px]:text-[317px]">
-          {site.name}
+        {/* the wordmark as a slab, cropped by the bottom edge of the page; under a mouse its letters pop up as stickers, like the nav name's */}
+        <p aria-hidden data-wordmark className="mt-6 -mb-[0.14em] text-center text-[22vw] text-white slush-display min-[1440px]:text-[317px]" {...shuffle}>
+          {[...site.name].map((ch, i) => (
+            // the letters of a fixed word: their place is their identity, and the word never changes
+            // react-doctor-disable-next-line react-doctor/no-array-index-as-key
+            <span key={i} data-lead={i === 0 ? '' : undefined} className="nav-letter" style={{ '--c': NAME_COLOURS[i % NAME_COLOURS.length], '--r': `${NAME_TILT[i % NAME_TILT.length]}deg`, '--i': i } as CSSProperties}>
+              {ch}
+            </span>
+          ))}
         </p>
       </div>
     </footer>

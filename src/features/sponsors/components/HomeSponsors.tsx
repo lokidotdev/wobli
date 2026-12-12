@@ -152,7 +152,7 @@ function Tile({ href, title, className, children }: { href: string | null; title
       target="_blank"
       rel="noreferrer sponsored"
       title={title}
-      className={cn(CARD, 'transition-[box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#000]', className)}
+      className={cn(CARD, 'transition-[box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--color-black)]', className)}
     >
       {children}
     </a>

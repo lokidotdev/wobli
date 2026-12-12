@@ -31,6 +31,7 @@ export const BottomSheet = forwardRef<BottomSheetHandle, Props>(function BottomS
   const dialog = useRef<HTMLDialogElement>(null)
   const close = () => dialog.current?.close()
   const drag = useSheetDrag(close)
+  const body = useEasedHeight(drag.scroller)
   useImperativeHandle(ref, () => ({
     open: () => dialog.current?.showModal(),
     close,
@@ -63,12 +64,50 @@ export const BottomSheet = forwardRef<BottomSheetHandle, Props>(function BottomS
           </div>
           {header && <div className="px-4 pb-3">{header}</div>}
         </div>
-        <div ref={drag.scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">{children}</div>
+        <div ref={drag.scroller} className="sheet-body min-h-0 shrink overflow-y-auto overscroll-contain px-4">
+          <div ref={body} className="py-4">
+            {children}
+          </div>
+        </div>
         {footer && <div className="shrink-0 border-t border-separator px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </div>
     </dialog>
   )
 })
+
+/**
+ * The body's height follows its content on a transition, so a change of content (another tab, say) grows or shrinks the
+ * sheet instead of snapping it. The box gets an explicit pixel height, the only height CSS can transition between; the
+ * sheet's max-height still caps it and the overflow scrolls. Measured while closed the content is 0 tall: that reading is
+ * skipped, and the first one after opening is set at once, so the sheet opens at its size rather than growing on the way up.
+ */
+function useEasedHeight(box: React.RefObject<HTMLDivElement | null>) {
+  const content = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = content.current
+    const outer = box.current
+    if (!el || !outer) return
+    let last = 0
+    const set = (h: number) => {
+      if (h === 0) {
+        last = 0
+        return
+      }
+      if (last === 0) {
+        outer.style.transition = 'none'
+        outer.style.height = `${h}px`
+        void outer.offsetHeight
+        outer.style.transition = ''
+      } else outer.style.height = `${h}px`
+      last = h
+    }
+    set(el.offsetHeight)
+    const ro = new ResizeObserver(() => set(el.offsetHeight))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [box])
+  return content
+}
 
 const DISMISS_DISTANCE = 0.4 // of the sheet's height
 const DISMISS_VELOCITY = 0.5 // px per ms: a flick closes it however short

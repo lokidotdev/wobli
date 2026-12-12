@@ -187,7 +187,7 @@ function SponsorForm({ plan, onClose }: { plan: Plan; onClose: () => void }) {
 }
 
 const INPUT =
-  'h-12 w-full rounded-full border border-black bg-white px-5 text-[16px] font-medium text-black transition-[box-shadow,background-color] duration-150 placeholder:text-black/35 hover:bg-slush-mist/40 focus:shadow-[3px_3px_0_0_#000] focus:outline-none aria-invalid:bg-slush-ember/10'
+  'h-12 w-full rounded-full border border-black bg-white px-5 text-[16px] font-medium text-black transition-[box-shadow,background-color] duration-150 placeholder:text-black/35 hover:bg-slush-mist/40 focus:shadow-[3px_3px_0_0_var(--color-black)] focus:outline-none aria-invalid:bg-slush-ember/10'
 
 function Field({ id, label, optional, error, hint, children }: { id: string; label: string; optional?: boolean; error?: string; hint?: string; children: ReactNode }) {
   return (

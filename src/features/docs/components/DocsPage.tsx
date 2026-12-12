@@ -223,7 +223,7 @@ function Toc() {
           <svg width={THREAD_X * 2} height={ROW * SECTIONS.length} fill="none" strokeLinecap="round" className="overflow-visible">
             {/* the stitches still to come, then the thread pulled through as far as the reader has got */}
             <path d={THREAD} stroke="var(--color-gray-500)" strokeWidth={1.5} strokeDasharray="3 5" />
-            <path d={THREAD} pathLength={1} stroke="#000" strokeWidth={2} strokeDasharray={1} style={{ strokeDashoffset: 'calc(1 - var(--thread, 0))' }} />
+            <path d={THREAD} pathLength={1} stroke="var(--color-black)" strokeWidth={2} strokeDasharray={1} style={{ strokeDashoffset: 'calc(1 - var(--thread, 0))' }} />
           </svg>
         </li>
         {SECTIONS.map(([id, label], i) => (

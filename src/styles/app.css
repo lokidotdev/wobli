@@ -32,6 +32,10 @@
   --font-sans: "Geist", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 
+  /* the site's black: every black utility (bg-black, text-black, border-black, black/40…) and every hard-coded UI black
+     points here, so it is one near-black instead of pure #000 */
+  --color-black: #010101;
+
   /* the sticker-book palette (DESIGN.md): every page but the embed */
   --font-slush: "Allo", "Geist", ui-sans-serif, system-ui, sans-serif;
   --color-slush-sky: #dceeff;
@@ -202,6 +206,14 @@
     }
   }
 }
+/* the body eases to its content's height (useEasedHeight), so switching what the sheet shows moves its top edge rather
+   than snapping it. Same curve as the sheet, shorter: it is a resize, not an entrance. */
+.sheet-body {
+  transition: height 300ms var(--ease-drawer);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
 .sheet[data-dragging] :is(.sheet-overlay, .sheet-panel) {
   transition: none;
 }
@@ -241,7 +253,7 @@
   &::-webkit-scrollbar-thumb {
     border: 3px solid transparent;
     border-radius: 999px;
-    background: #000 padding-box;
+    background: var(--color-black) padding-box;
     min-height: 40px;
   }
   &::-webkit-scrollbar-thumb:hover,
@@ -251,7 +263,7 @@
   /* Firefox has no scrollbar pseudo-elements; setting these elsewhere would switch the ones above off */
   @supports not selector(::-webkit-scrollbar) {
     scrollbar-width: thin;
-    scrollbar-color: #000 transparent;
+    scrollbar-color: var(--color-black) transparent;
   }
 }
 
@@ -334,7 +346,7 @@
   /* the floating nav's height: it overlaps the first band, which pads its top by this much */
   --nav-h: 72px;
   color-scheme: light;
-  color: #000;
+  color: var(--color-black);
   font-family: var(--font-slush);
   /* Allo's roundness: 0 sharp, 50 its default, 100 round */
   font-variation-settings: "ROND" 100;
@@ -350,7 +362,7 @@
   --color-gray-700: #8f8f8f;
   --color-gray-800: #7d7d7d;
   --color-gray-900: #4d4d4d;
-  --color-gray-1000: #000000;
+  --color-gray-1000: var(--color-black);
   --color-gray-alpha-100: #0000000d;
   --color-gray-alpha-200: #00000014;
   --color-gray-alpha-400: #00000033;
@@ -359,25 +371,25 @@
   --color-bg-2: #fafafa;
   --color-surface: #ffffff;
   --color-elevated: #ffffff;
-  --color-label: #000000;
-  --color-label-2: #000000;
+  --color-label: var(--color-black);
+  --color-label-2: var(--color-black);
   --color-label-3: #4d4d4d;
-  --color-separator: #000000;
+  --color-separator: var(--color-black);
   --color-border-hover: var(--color-gray-500);
   --color-fill: var(--color-gray-100);
-  --color-accent: #000000;
-  --color-contrast: #000000;
+  --color-accent: var(--color-black);
+  --color-contrast: var(--color-black);
   --color-on-contrast: #ffffff;
-  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #000000;
+  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-black);
   /* softness is the default: controls are pills, cards 20px, panels 30px */
   --radius-control: 1600px;
   --radius-card: 20px;
   --radius-float: 30px;
   /* no shadows anywhere: every elevation is the same black hairline */
-  --shadow-border: 0 0 0 1px #000000;
-  --shadow-border-inset: inset 0 0 0 1px #000000;
-  --shadow-border-small: 0 0 0 1px #000000;
-  --shadow-menu: 0 0 0 1px #000000;
+  --shadow-border: 0 0 0 1px var(--color-black);
+  --shadow-border-inset: inset 0 0 0 1px var(--color-black);
+  --shadow-border-small: 0 0 0 1px var(--color-black);
+  --shadow-menu: 0 0 0 1px var(--color-black);
   /* button and switch labels: 700 with a little air (DESIGN.md) */
   --control-weight: 700;
   --control-tracking: 0.032em;
@@ -385,7 +397,7 @@
 /* sliders: a black track and a white thumb cut out with the same black hairline, no shadow */
 .slush .range::-webkit-slider-thumb,
 .slush .range:hover::-webkit-slider-thumb {
-  box-shadow: 0 0 0 1px #000000;
+  box-shadow: 0 0 0 1px var(--color-black);
 }
 .slush .range:active::-webkit-slider-thumb {
   background: var(--color-slush-sunburst);
@@ -394,7 +406,7 @@
   box-shadow: var(--shadow-focus);
 }
 .slush .range::-moz-range-thumb {
-  box-shadow: 0 0 0 1px #000000;
+  box-shadow: 0 0 0 1px var(--color-black);
 }
 .slush .range:active::-moz-range-thumb {
   background: var(--color-slush-sunburst);
@@ -407,7 +419,7 @@
   -webkit-backdrop-filter: none;
 }
 .slush :focus-visible {
-  outline-color: #000;
+  outline-color: var(--color-black);
 }
 .slush ::selection {
   background: var(--color-slush-sunburst);
@@ -426,7 +438,7 @@
   letter-spacing: 0;
   text-transform: uppercase;
 }
-/* Hero stickers, tags and the ribbon wait unseen for their entrance (useLandingMotion), so the settled page never flashes first. If the script
+/* Hero stickers and tags wait unseen for their entrance (useLandingMotion), so the settled page never flashes first. If the script
    never runs they show themselves after a few seconds. */
 @keyframes slush-show {
   to {
@@ -435,8 +447,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .slush [data-pin="hero"],
-  .slush [data-tag="hero"],
-  .slush [data-ribbon="hero"] {
+  .slush [data-tag="hero"] {
     opacity: 0;
     animation: slush-show 0s 4s forwards;
   }
@@ -461,7 +472,7 @@
 @media (hover: hover) and (pointer: fine) {
   .slush-letter:hover {
     color: var(--c);
-    -webkit-text-stroke-color: #000;
+    -webkit-text-stroke-color: var(--color-black);
     translate: 0 -0.07em;
     rotate: var(--r);
     scale: 1.08;
@@ -559,7 +570,11 @@
 }
 [data-shuffle] .logo path {
   stroke-width: 2;
-  animation: 2400ms ease infinite;
+  /* longhands, not the `animation` shorthand: with no name in it the production minifier rewrites it to a zero-length,
+     single run (animation: none), and the shuffle never shows on the deployed site */
+  animation-duration: 2400ms;
+  animation-timing-function: ease;
+  animation-iteration-count: infinite;
 }
 [data-shuffle] .logo .logo-t { animation-name: logo-shuffle-t; }
 [data-shuffle] .logo .logo-l { animation-name: logo-shuffle-l; }
@@ -584,7 +599,7 @@
   0% { animation-timing-function: var(--ease-spring); }
   9%, 20% {
     color: var(--c);
-    -webkit-text-stroke-color: #000;
+    -webkit-text-stroke-color: var(--color-black);
     translate: 0 -0.12em;
     rotate: var(--r);
     scale: 1.15;
@@ -636,6 +651,103 @@
       scale: 1;
       translate: none;
     }
+  }
+}
+
+/* Quiet links (the line under the hero button). Hover is frequent, so the feedback is small and quick: the text darkens,
+   an underline draws in from the left (and leaves to the right), the star turns a little, the arrow steps forward.
+   Transitions, so a pass over the link and back reverses mid-way. Touch gets none of it; reduced motion keeps the colour
+   and fades the underline in place instead of drawing it. */
+.quiet-link {
+  position: relative;
+  display: inline-block;
+  transition: color 150ms ease;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -3px;
+    height: 1px;
+    background: currentColor;
+    scale: 0 1;
+    transform-origin: right;
+    transition: scale 200ms var(--ease-out);
+  }
+  .quiet-star,
+  .quiet-arrow {
+    display: inline-block;
+    transition:
+      rotate 200ms var(--ease-out),
+      scale 200ms var(--ease-out),
+      translate 200ms var(--ease-out);
+  }
+  &:focus-visible {
+    color: var(--color-black);
+    &::after {
+      scale: 1 1;
+      transform-origin: left;
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .quiet-link:hover {
+    color: var(--color-black);
+    &::after {
+      scale: 1 1;
+      transform-origin: left;
+    }
+    .quiet-star {
+      rotate: 72deg;
+      scale: 1.15;
+    }
+    .quiet-arrow {
+      translate: 3px 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiet-link {
+    &::after {
+      scale: 1 1;
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+    &:hover::after,
+    &:focus-visible::after {
+      opacity: 1;
+    }
+    .quiet-star,
+    .quiet-arrow {
+      rotate: none !important;
+      scale: none !important;
+      translate: none !important;
+    }
+  }
+}
+
+/* Colour picker (ColorWell). The card grows out of the swatch it belongs to and folds back into it, a little faster on the
+   way out. Transitions, not keyframes, so clicking the swatch twice reverses mid-flight. Reduced motion keeps the fade only. */
+.color-pop {
+  transform-origin: 18px -8px;
+  transition:
+    opacity 180ms var(--ease-out),
+    scale 180ms var(--ease-out),
+    visibility 0s;
+  &[data-align='end'] {
+    transform-origin: calc(100% - 18px) -8px;
+  }
+  &[data-open='false'] {
+    opacity: 0;
+    scale: 0.95;
+    visibility: hidden;
+    transition-duration: 140ms, 140ms, 0s;
+    transition-delay: 0s, 0s, 140ms;
+  }
+  @starting-style {
+    opacity: 0;
+    scale: 0.95;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    scale: 1 !important;
   }
 }
 

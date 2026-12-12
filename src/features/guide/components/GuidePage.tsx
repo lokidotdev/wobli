@@ -2,24 +2,21 @@ import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import cardTap from 'wobli/icons/card-tap'
 import { Sticker } from 'wobli/react'
-import { ExportPanel } from '~/features/export'
 import { DEFAULT_STYLE, toEngineStyle } from '~/features/style'
 import { cn } from '~/shared/lib/cn'
 import { CodeBlock } from '~/shared/ui/CodeBlock'
 import { CopyButton } from '~/shared/ui/CopyButton'
 import { NumberedHeading, P } from '~/shared/ui/Numbered'
 import { BAND, FILLED, GHOST, LG, SM, tint } from '~/shared/ui/slush'
-import { BEATS, BRIEF, CHECKS, FILES, FORMATS, GENERAL, PROMPT, RULES, RUN, SKILLS, STORY, SWAPS } from '../lib/content'
+import { BEATS, BRIEF, FILES, GENERAL, PROMPT, RULES, SKILLS, STORY, SWAPS } from '../lib/content'
 
-// How an illustration gets made, told with one of them (Card Tap) from the first sentence to every file it exports as.
+// How an illustration gets made, told with one of them (Card Tap) from the first sentence to the files the agent writes.
 // A sticker-book page (DESIGN.md): sky poster, white manual, lavender closer.
 
 const STEPS = [
   ['brief', 'General Description'],
   ['motion', 'Animation Description'],
   ['skills', 'Use the Skills'],
-  ['check', 'Check and Poster'],
-  ['export', 'Export Every Format'],
 ] as const
 
 const CARD = 'rounded-[20px] border border-black bg-white'
@@ -61,7 +58,7 @@ export function GuidePage() {
         </div>
       </section>
 
-      {/* band two, white: the five steps */}
+      {/* band two, white: the three steps */}
       <section className="bg-white">
         <div className={cn(BAND, 'flex flex-col gap-20 pt-14 pb-20 sm:gap-28 sm:pt-20 sm:pb-28')}>
           <Step id="brief" title="Write a General Description" lead="One line that says what the object is and the single thing it does. If it does not read in a second, the idea is not ready to draw.">
@@ -154,54 +151,6 @@ export function GuidePage() {
             <CodeBlock code={FILES} />
           </Step>
 
-          <Step id="check" title="Check It and Make the Poster" lead="Two commands decide whether it ships. Nobody eyeballs a loop seam.">
-            <CodeBlock code={RUN} />
-            <ul className={cn(CARD, 'divide-y divide-black overflow-hidden')}>
-              {CHECKS.map((c) => (
-                <li key={c} className="flex items-center gap-3 px-5 py-3.5 text-[15px] leading-[1.39] font-medium">
-                  <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full border border-black bg-slush-mint text-[12px] font-bold">
-                    ✓
-                  </span>
-                  {c}
-                </li>
-              ))}
-            </ul>
-            <P>The poster is the still frame, the one where the illustration reads whole. It is what shows before the canvas loads and under reduced motion.</P>
-          </Step>
-
-          <Step
-            id="export"
-            title="Export It in Every Format"
-            lead="One drawing, every file. This is the finished Card Tap, and the panel beside it is the real exporter: each button saves or copies it right here."
-          >
-            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
-              <div className="flex min-w-0 flex-col gap-4">
-                <div className={cn(CARD, 'overflow-hidden rounded-[30px]')}>
-                  <div className="checker px-[12%] py-[4%]">
-                    <Sticker icon={cardTap} palette={LOOK.palette} line={LOOK.line} depth={LOOK.depth} label="Card Tap, the finished illustration" />
-                  </div>
-                </div>
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  {FORMATS.map(([name, text], i) => (
-                    <li key={name} className={cn(CARD, 'flex items-start gap-3 px-4 py-3.5')}>
-                      <span aria-hidden className={cn('mt-0.5 size-4 shrink-0 rounded-full border border-black', tint(i))} />
-                      <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-[13px] slush-label">{name}</span>
-                        <span className="text-[14px] leading-[1.39] font-medium text-label-3">{text}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className={cn(CARD, 'min-w-0 rounded-[30px] p-5')}>
-                <ExportPanel slug="card-tap" title="Card Tap" icon={cardTap} style={DEFAULT_STYLE} currentFrame={() => cardTap.still ?? 0} />
-              </div>
-            </div>
-            <P>
-              Every illustration in the catalogue has the same panel in its editor, where the palette, stroke, depth and background can be
-              changed first.
-            </P>
-          </Step>
         </div>
       </section>
 
