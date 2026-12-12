@@ -1,4 +1,4 @@
-// Letter I: the "I" of "LIVE" in the hero headline, as a live sticker. Not a catalogue illustration, so it lives with the
+// Letter I: the first "I" of "ISOMETRIC" in the hero headline, as a live sticker. Not a catalogue illustration, so it lives with the
 // landing page and draws on the package's engine, presets and shared parts.
 import { line, motions, parts, poly } from 'wobli'
 import type { Icon, Vec } from 'wobli'

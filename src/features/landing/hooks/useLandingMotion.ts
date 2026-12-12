@@ -11,7 +11,7 @@ import type { RefObject } from 'react'
 //   data-pin="hero"            hero stickers: slapped on at load, then drift apart on scroll
 //   data-pin="take-left|right" the closing stickers: fly in from the sides as the band arrives
 //   data-hero-title            the headline: sinks back a little, so the stickers read as nearer
-//   data-ribbon="hero|take"    the ribbon behind a headline: drawn along its own path, at load or as the band arrives
+//   data-ribbon="take"         the ribbon behind a headline: drawn along its own path, at load or as the band arrives
 //   data-tag="hero|take"       the facts stuck on a headline: slapped on after it, one by one
 //   data-lines > data-line     a stacked headline: lines land one after another
 //   data-rise                  a small supporting element: rises into place
@@ -101,20 +101,7 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
         { opacity: 0, scale: 0.2, rotation: (i) => (i % 2 ? 40 : -40) },
         { opacity: 1, scale: 1, rotation: 0, duration: 0.7, ease: 'back.out(2.2)', stagger: 0.09, delay: 0.1 },
       )
-      // the ribbon unrolls behind the headline, then the tags are stuck on last
-      // drawn along the path itself (one dash as long as the line, slid into view), so it loops and crosses over itself
-      // the way a pen would, instead of being wiped in from the left
-      for (const path of gsap.utils.toArray<SVGPathElement>('[data-ribbon="hero"] path', el)) {
-        const length = screenLength(path)
-        gsap.fromTo(
-          path,
-          { strokeDasharray: length, strokeDashoffset: length },
-          // once drawn the dash is dropped, so a resize cannot leave the line short
-          { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut', delay: 0.15, onComplete: () => void gsap.set(path, { clearProps: 'strokeDasharray,strokeDashoffset' }) },
-        )
-      }
-      // CSS hides the ribbon until its dash is in place; show it now that nothing of the line is in view yet
-      gsap.set(all('[data-ribbon="hero"]'), { opacity: 1 })
+      // then the tags are stuck on last
       gsap.fromTo(
         all('[data-tag="hero"]'),
         { opacity: 0, scale: 0, rotation: (i) => (i % 2 ? -50 : 50) },

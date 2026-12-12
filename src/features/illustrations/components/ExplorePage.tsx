@@ -55,8 +55,11 @@ export function ExplorePage({ filters, onFiltersChange, look, styleBar, styleSid
       <ExploreHeader look={look} />
 
       {/* band two, white: the catalogue */}
-      <section className="bg-white">
+      <section aria-labelledby="catalogue-title" className="bg-white">
         <div className={`${BAND} pt-8 pb-24 sm:pt-10`}>
+          <h2 id="catalogue-title" className="sr-only">
+            All illustrations
+          </h2>
           {styleBar && <div className={`sticky top-[4.75rem] z-30 mb-6 ${styleSidebar ? 'lg:hidden' : ''}`}>{styleBar}</div>}
 
           <div className="flex items-start gap-8 xl:gap-10">

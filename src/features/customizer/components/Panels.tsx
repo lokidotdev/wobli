@@ -1,6 +1,6 @@
 import { usedSlots } from 'wobli'
 import type { Icon } from 'wobli'
-import { ColorWell } from '~/shared/ui/ColorWell'
+import { ColorWell, HexField } from '~/shared/ui/ColorWell'
 import { Button } from '~/shared/ui/Button'
 import { Field, Group } from '~/shared/ui/Group'
 import { Segmented } from '~/shared/ui/Segmented'
@@ -63,7 +63,6 @@ export function ColorPanel({ style, update, icon }: PanelProps & { icon: Icon })
             </Button>
           ) : undefined
         }
-        footer="Only the colours this illustration uses."
       >
         <div className="grid grid-cols-[repeat(auto-fill,minmax(58px,1fr))] gap-y-3">
           {slots.map((slot) => (
@@ -75,19 +74,25 @@ export function ColorPanel({ style, update, icon }: PanelProps & { icon: Icon })
   )
 }
 
+// One control per row, each named for itself: no section title over a single slider.
 export function StrokePanel({ style, update }: PanelProps) {
   return (
     <>
-      <Group title="Stroke">
-        <div className="flex items-center gap-4">
-          <ColorWell label="Stroke colour" value={style.ink} onChange={(ink) => update({ ink })} showLabel={false} />
-          <Slider label="Width" value={style.line} {...LINE_RANGE} onChange={(line) => update({ line })} format={(v) => (v === 0 ? 'None' : formatMultiplier(v))} className="flex-1" />
+      <Group>
+        <Slider label="Stroke width" value={style.line} {...LINE_RANGE} onChange={(line) => update({ line })} format={(v) => (v === 0 ? 'None' : formatMultiplier(v))} />
+      </Group>
+      <Group>
+        {/* the same shape as a slider: its name on one line, the control on the next */}
+        <div className="flex flex-col gap-2">
+          <span className="text-[14px]">Stroke colour</span>
+          <div className="flex items-center gap-3">
+            <HexField label="Stroke colour hex" value={style.ink} onChange={(ink) => update({ ink })} dot={false} className="flex-1" />
+            <ColorWell label="Stroke colour" value={style.ink} onChange={(ink) => update({ ink })} showLabel={false} />
+          </div>
         </div>
       </Group>
-      <Group title="Depth" footer="0 is flat: no sides, no creases.">
-        <div>
-          <Slider label="Extrusion" value={style.depth} {...DEPTH_RANGE} onChange={(depth) => update({ depth })} format={(v) => (v === 0 ? 'Flat' : formatMultiplier(v))} />
-        </div>
+      <Group>
+        <Slider label="Depth" value={style.depth} {...DEPTH_RANGE} onChange={(depth) => update({ depth })} format={(v) => (v === 0 ? 'Flat' : formatMultiplier(v))} />
       </Group>
     </>
   )
@@ -96,7 +101,7 @@ export function StrokePanel({ style, update }: PanelProps) {
 export function BackgroundPanel({ style, update }: PanelProps) {
   const kind = style.bg === 'none' ? 'none' : style.bg === 'paper' ? 'paper' : 'custom'
   return (
-    <Group title="Background" footer="Preview and export only; the illustration itself stays transparent.">
+    <Group title="Background">
       <div className="flex items-center gap-4">
         <Segmented
           label="Background"
@@ -117,7 +122,7 @@ export function BackgroundPanel({ style, update }: PanelProps) {
 
 export function MotionPanel({ style, update }: PanelProps) {
   return (
-    <Group title="Motion" footer="Reduced motion opens on the still frame; press play to watch it anyway.">
+    <Group title="Motion">
       <div className="flex flex-col gap-3">
         <Field label="Speed">
           <Segmented

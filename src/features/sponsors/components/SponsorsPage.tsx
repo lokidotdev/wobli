@@ -168,7 +168,7 @@ function Wall({ data, onChoose }: { data: Data; onChoose: (p: Plan) => void }) {
                           target="_blank"
                           rel="noreferrer sponsored"
                           title={s.name}
-                          className={cn(cls, 'transition-[box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#000]')}
+                          className={cn(cls, 'transition-[box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--color-black)]')}
                         >
                           {body}
                         </a>
@@ -304,7 +304,7 @@ function BillingSwitch({ value, onChange, options }: { value: Billing; onChange:
 
 function TierCard({ tier, index, billing, open, onChoose }: { tier: Tier; index: number; billing: 'monthly' | 'one_month'; open: boolean; onChoose: () => void }) {
   return (
-    <article className={cn(CARD, 'relative flex h-full flex-col bg-white p-6', tier.highlight && 'shadow-[6px_6px_0_0_#000]')}>
+    <article className={cn(CARD, 'relative flex h-full flex-col bg-white p-6', tier.highlight && 'shadow-[6px_6px_0_0_var(--color-black)]')}>
       {tier.highlight && (
         <span className="absolute -top-3.5 right-5 rotate-3 rounded-full border border-black bg-slush-sunburst px-3 py-1 text-[11px] slush-label">
           Most impact
@@ -410,7 +410,7 @@ function OneTime({ data, onChoose }: { data: Data; onChoose: (p: Plan) => void }
               value={custom}
               onChange={(e) => setCustom(e.target.value.replace(/[^\d.]/g, ''))}
               aria-invalid={Boolean(error)}
-              className="h-12 w-full rounded-full border border-black bg-white pr-5 pl-9 text-[16px] font-bold tabular-nums focus:shadow-[3px_3px_0_0_#000] focus:outline-none aria-invalid:bg-slush-ember/10"
+              className="h-12 w-full rounded-full border border-black bg-white pr-5 pl-9 text-[16px] font-bold tabular-nums focus:shadow-[3px_3px_0_0_var(--color-black)] focus:outline-none aria-invalid:bg-slush-ember/10"
             />
           </span>
           {error && <span className="px-1 text-[13px] font-medium text-slush-ember">{error}</span>}
@@ -448,7 +448,7 @@ function Closer({ data }: { data: Data }) {
                     rel="noreferrer"
                     className={cn(
                       CARD,
-                      'flex h-36 flex-col items-center justify-center gap-3 bg-white transition-[box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#000]',
+                      'flex h-36 flex-col items-center justify-center gap-3 bg-white transition-[box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--color-black)]',
                     )}
                   >
                     <img src={p.logoUrl} alt={p.name} className="max-h-10 max-w-[60%] object-contain" />
@@ -527,7 +527,7 @@ function ManageLink() {
                 placeholder="The email you sponsored with"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-11 min-w-0 flex-1 rounded-full border border-black bg-white px-5 text-[15px] font-medium placeholder:text-black/35 focus:shadow-[3px_3px_0_0_#000] focus:outline-none"
+                className="h-11 min-w-0 flex-1 rounded-full border border-black bg-white px-5 text-[15px] font-medium placeholder:text-black/35 focus:shadow-[3px_3px_0_0_var(--color-black)] focus:outline-none"
               />
               <button type="submit" disabled={!valid || state.kind === 'sending'} className={cn(FILLED, 'h-11 px-5 text-[13px] disabled:opacity-40')}>
                 {state.kind === 'sending' ? 'Sending…' : 'Email me a link'}
