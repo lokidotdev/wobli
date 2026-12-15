@@ -1,6 +1,6 @@
 // Thermostat Dial
 import { at, ellipse, line, poly } from '../engine.ts'
-import { EXT, FACE, LINE, glow, numeral, outAndBack, popIn } from '../parts.ts'
+import { EXT, FACE, LINE, glow, numeral, outAndBack, polar, popIn } from '../parts.ts'
 import type { Icon, Key, Shape, Track, Vec } from '../engine.ts'
 
 // The thermostat's ring turns clockwise, its pointer sweeping along the scale, and the reading on the display ticks up a degree
@@ -34,8 +34,6 @@ const digitTrack = (box: typeof TENS, place: (n: number) => number): Track<strin
 }
 const TENS_D = digitTrack(TENS, (n) => Math.floor(n / 10))
 const UNITS_D = digitTrack(UNITS, (n) => n % 10)
-
-const polar = (deg: number, r: number): Vec => [Math.cos((deg * Math.PI) / 180) * r, Math.sin((deg * Math.PI) / 180) * r]
 
 const POINTER_AT = polar(POINTER, 104)
 

@@ -24,6 +24,18 @@ export const CATEGORIES = {
   marketing: 'Marketing',
   hr: 'HR & people',
   food: 'Food & delivery',
+  'real-estate': 'Real estate',
+  automotive: 'Automotive',
+  legal: 'Legal & documents',
+  gaming: 'Gaming',
+  support: 'Customer support',
+  banking: 'Banking',
+  logistics: 'Logistics',
+  events: 'Events & tickets',
+  sustainability: 'Sustainability',
+  design: 'Design tools',
+  cloud: 'Cloud & infra',
+  accessibility: 'Accessibility',
 } as const
 export type CategorySlug = keyof typeof CATEGORIES
 

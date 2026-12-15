@@ -1,7 +1,7 @@
 // Delivery Scooter
 import { bezier, ellipse, line, onFace, poly, rect } from '../engine.ts'
 import { EASY, SNAP } from '../motions.ts'
-import { EXT, FACE, LINE, PHONE_SCREEN, checkBadge, facePoint, glow, hit, phoneBody, popIn, popScale } from '../parts.ts'
+import { EXT, FACE, LINE, PHONE_SCREEN, checkBadge, facePoint, glow, hit, house, phoneBody, popIn, popScale } from '../parts.ts'
 import type { Icon, Key, Shape, Track, Vec } from '../engine.ts'
 
 // A scooter pops onto the shop at the foot of the map on the phone and rides the winding route up the screen, turning to face
@@ -74,13 +74,6 @@ const scooter = (): ReadonlyArray<Shape> => [
   { d: line([-60, -100], [-16, -100]), line: 4 },
   ...[-32, 36].map((x): Shape => ({ d: ellipse(x, -15, 15), fill: 'deep', depth: 0.6 })),
   ...[-32, 36].map((x): Shape => ({ d: ellipse(x, -15, 5), fill: 'white', line: 3 })),
-]
-
-// a little house standing on 0 0: walls, roof and door
-const house = (): ReadonlyArray<Shape> => [
-  { d: rect(-30, -50, 60, 50, 4), fill: 'white', depth: 0.6 },
-  { d: poly([[-40, -46], [0, -84], [40, -46]], [4, 6, 4]), fill: 'main', depth: 0.6 },
-  { d: rect(-10, -30, 20, 30, 4), fill: 'deep', depth: 0.3 },
 ]
 
 const deliveryScooter: Icon = {

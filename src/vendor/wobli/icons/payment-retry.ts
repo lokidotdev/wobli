@@ -1,7 +1,7 @@
 // Payment Retry
 import { ellipse, line, rect } from '../engine.ts'
 import { SNAP } from '../motions.ts'
-import { EXT, FACE, LINE, buzz, checkBadge, curl, glow, hit, popIn, popScale } from '../parts.ts'
+import { EXT, FACE, LINE, buzz, checkBadge, crossBadge, curl, glow, hit, popIn, popScale } from '../parts.ts'
 import type { Icon, Vec } from '../engine.ts'
 
 // A card is charged and declined: a red cross pops onto its corner and the card shakes its head. The cross shrinks away, a
@@ -16,12 +16,6 @@ const SPIN = RETRY + 8
 const SPIN_LEN = 40
 const PASS = SPIN + SPIN_LEN // the check
 const CLEAR = 146 // the check leaves
-
-const cross = ([x, y]: Vec, r: number) => [
-  { d: ellipse(x, y, r), fill: 'hot' as const, depth: 0.6 },
-  { d: line([x - r * 0.36, y - r * 0.36], [x + r * 0.36, y + r * 0.36]), line: 8, round: true },
-  { d: line([x + r * 0.36, y - r * 0.36], [x - r * 0.36, y + r * 0.36]), line: 8, round: true },
-]
 
 const paymentRetry: Icon = {
   name: 'payment-retry',
@@ -43,7 +37,7 @@ const paymentRetry: Icon = {
         { d: line([CARD.x + 30, CARD.y + 166], [CARD.x + 200, CARD.y + 166]), line: 6, round: true },
       ],
     },
-    { parent: 'face', a: BADGE, p: BADGE, s: popScale(FAIL, CROSS_OUT), shapes: cross(BADGE, 40) },
+    { parent: 'face', a: BADGE, p: BADGE, s: popScale(FAIL, CROSS_OUT), shapes: crossBadge(BADGE, 40) },
     {
       parent: 'face',
       a: BADGE,
