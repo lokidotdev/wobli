@@ -17,34 +17,6 @@ export const tagSchema = z
   .transform((s) => s.replace(/[\s_]+/g, '-'))
   .pipe(z.string().regex(SLUG, 'letters, digits and hyphens').max(32))
 
-/** Lowercase, accents stripped: the form both the indexed text and a query are compared in. */
-export const searchFold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-
-const MAX_SEARCH_WORDS = 5
-const MAX_SEARCH_WORD = 24 // D1 rejects LIKE patterns over 50 bytes; this leaves room for the wildcards and escapes
-
-/** A word reduced to the stem it is matched by, so a plural finds the singular: "charts" → "chart", "boxes" → "box", "categories" → "categor". */
-function stem(w: string) {
-  if (w.length <= 3 || w.endsWith('ss')) return w
-  if (w.endsWith('ies')) return w.slice(0, -3)
-  if (/(x|z|ch|sh|ss)es$/.test(w)) return w.slice(0, -2)
-  if (w.endsWith('s')) return w.slice(0, -1)
-  return w
-}
-
-/**
- * A query as the words to look for. Every one must start a word in the indexed text (prefix, so "notif" finds "notification",
- * but "ai" no longer finds "again"); plurals are stemmed, punctuation splits words.
- */
-export function searchWords(q: string | undefined): string[] {
-  if (!q) return []
-  const words = searchFold(q).split(/[^\p{L}\p{N}-]+/u).map((w) => w.replace(/^-+|-+$/g, '')).filter(Boolean)
-  return [...new Set(words.map((w) => stem(w).slice(0, MAX_SEARCH_WORD)))].slice(0, MAX_SEARCH_WORDS)
-}
-
-/** Whether `text` (already folded) has a word starting with `word`. The same rule the API's LIKE patterns apply. */
-export const startsAWord = (text: string, word: string) => (' ' + text.replace(/[^\p{L}\p{N}-]+/gu, ' ')).includes(' ' + word)
-
 export const categorySchema = z.object({ slug: slugSchema, name: z.string().min(1).max(40) })
 export type Category = z.infer<typeof categorySchema>
 
@@ -94,18 +66,14 @@ export const listOf = <T extends z.ZodType<string, string>>(item: T) =>
     .pipe(z.array(item).min(1).max(MAX_FILTER_VALUES))
     .transform((values) => [...new Set(values)])
 export const MAX_PAGE_SIZE = 48
-/** The highest `seed` a shuffled list takes: few enough that every seed's response stays warm in the cache. */
-export const MAX_SEED = 999
 
-/** GET /v1/illustrations?… Every filter narrows: in one of the `category` values, carrying every `tag`, matching every `q` word, and `featured`. */
+/** GET /v1/illustrations?… `category` and `tag` widen: any one of their values is enough. `q` and `featured` narrow what that leaves. */
 export const listQuerySchema = z.object({
   q: z.string().trim().max(64).optional(), // words matched against title, description, category and tags; all must match
   category: listOf(slugSchema).optional(), // in any of these
-  tag: listOf(tagSchema).optional(), // carrying all of these
+  tag: listOf(tagSchema).optional(), // carrying any of these
   featured: z.literal('1').optional(),
   sort: sortSchema.optional(),
-  // a shuffled order instead of `sort`, the same one for the same seed (so pages line up and responses cache); 0–999
-  seed: z.coerce.number().int().min(0).max(MAX_SEED).optional(),
   cursor: z.string().max(32).optional(), // nextCursor of the page before; opaque
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).optional(),
 })
@@ -117,6 +85,18 @@ export const illustrationPageSchema = z.object({
   total: z.number().int(), // matches across every page
 })
 export type IllustrationPage = z.infer<typeof illustrationPageSchema>
+
+/** Largest seed for a shuffled pick (`useShuffled` in the site); fits a 32-bit int. */
+export const MAX_SEED = 2_147_483_647
+
+// Free-text search rules shared with the site's bundled fallback catalogue (the API's own live in catalog.search.ts).
+/** Lower-case, accents stripped: what both the query and the indexed text are folded to. */
+export const searchFold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+/** A query as its distinct folded words (at most five, each at most 24 characters). */
+export const searchWords = (q: string | undefined): string[] =>
+  q ? [...new Set(searchFold(q).split(/\s+/).filter(Boolean))].slice(0, 5).map((w) => w.slice(0, 24)) : []
+/** Whether `word` starts some word of `text` ("notif" hits "notification"). Both already folded. */
+export const startsAWord = (text: string, word: string) => text.startsWith(word) || text.includes(' ' + word)
 
 /** GET /v1/facets: what the catalogue can be filtered by, with how many illustrations sit behind each. */
 export const facetsSchema = z.object({

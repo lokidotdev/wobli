@@ -39,6 +39,33 @@ export const wave = (parent: string, c: Vec, r: number, start: number, from = -7
 export const check = ([x, y]: Vec, r: number) => line([x - r * 0.45, y + r * 0.02], [x - r * 0.12, y + r * 0.34], [x + r * 0.48, y - r * 0.32])
 export const checkBadge = (c: Vec, r: number, depth = 0.7): ReadonlyArray<Shape> => [{ d: ellipse(c[0], c[1], r), fill: 'ok', depth }, { d: check(c, r), line: Math.max(5, r * 0.17) }]
 
+/** A sound wave: an arc opening to the right about c that flashes out from 60% to full size on each beat. Stack two or
+ * three radii with a small lag each so the outer ones follow the inner. */
+export const soundWave = (parent: string, c: Vec, r: number, beats: ReadonlyArray<number>, lag = 0): Layer => ({
+  parent,
+  a: c,
+  p: c,
+  s: beats.flatMap((t) => outAndBack<Vec>([60, 60], [100, 100], t + lag, 4, t + lag + 4, 4)),
+  ip: beats[0] + lag,
+  op: beats[beats.length - 1] + lag + 9,
+  shapes: [{ d: arc(c[0], c[1], r, -50, 50), line: 9, round: true }],
+})
+
+/** The letters A a about c, drawn in ink strokes: the mark for a text or font setting. About 52 wide and 30 tall. */
+export const aaGlyph = ([x, y]: Vec): ReadonlyArray<Shape> => [
+  { d: line([x - 26, y + 14], [x - 12, y - 16], [x + 2, y + 14]), line: 6, round: true },
+  { d: line([x - 20, y + 3], [x - 4, y + 3]), line: 5, round: true },
+  { d: ellipse(x + 16, y + 7, 8), line: 5 },
+  { d: line([x + 24, y - 2], [x + 24, y + 15]), line: 5, round: true },
+]
+
+/** checkBadge's opposite: a red disc with a cross on it, for a failure. */
+export const crossBadge = ([x, y]: Vec, r: number, depth = 0.6): ReadonlyArray<Shape> => [
+  { d: ellipse(x, y, r), fill: 'hot', depth },
+  { d: line([x - r * 0.36, y - r * 0.36], [x + r * 0.36, y + r * 0.36]), line: 8, round: true },
+  { d: line([x + r * 0.36, y - r * 0.36], [x - r * 0.36, y + r * 0.36]), line: 8, round: true },
+]
+
 // the screen pointer, tip at x y
 export const CURSOR = (x: number, y: number) => poly([[x, y], [x, y + 66], [x + 17, y + 52], [x + 29, y + 78], [x + 43, y + 72], [x + 31, y + 46], [x + 52, y + 46]], 3)
 
@@ -191,6 +218,75 @@ export const toggle = (parent: string, x: number, y: number, on: number, len: nu
   ]
 }
 
+/** A house standing on 0 0, `w` wide (60 by default): walls, roof and door, every part scaled together. */
+export const house = (w = 60, depth = 0.6): ReadonlyArray<Shape> => {
+  const k = w / 60
+  return [
+    { d: rect(-30 * k, -50 * k, 60 * k, 50 * k, 4), fill: 'white', depth },
+    { d: poly([[-40 * k, -46 * k], [0, -84 * k], [40 * k, -46 * k]], [4, 6, 4]), fill: 'main', depth },
+    { d: rect(-10 * k, -30 * k, 20 * k, 30 * k, 4), fill: 'deep', depth: depth / 2 },
+  ]
+}
+
+/** A car seen side on, nose to the left, standing on 0 0: body, two windows, headlight and wheels. 326 long, roof at -150. */
+export const CAR = { nose: -180, tail: 146, roof: -150, light: [-173, -71] as Vec, wheels: [-112, 84], axle: -38, wheel: 30 }
+export const carSide = (body: Shape['fill'] = 'main'): ReadonlyArray<Shape> => [
+  {
+    d: poly([[-176, -40], [-176, -82], [-118, -98], [-76, -150], [44, -150], [90, -98], [146, -90], [146, -40]], [10, 14, 12, 16, 16, 12, 14, 10]),
+    fill: body,
+    depth: 1,
+  },
+  { d: poly([[-104, -102], [-70, -138], [-20, -138], [-20, -102]], [4, 8, 6, 4]), fill: 'tint', depth: 0.3 },
+  { d: poly([[-6, -102], [-6, -138], [38, -138], [72, -102]], [4, 6, 8, 4]), fill: 'tint', depth: 0.3 },
+  { d: rect(-180, -78, 14, 14, 4), fill: 'gold', depth: 0.3 },
+  ...CAR.wheels.flatMap((x): ReadonlyArray<Shape> => [
+    { d: ellipse(x, CAR.axle, CAR.wheel), fill: 'deep', depth: 0.6 },
+    { d: ellipse(x, CAR.axle, 11), fill: 'white', line: 4 },
+  ]),
+]
+
+/** The point r out from 0 0 at `deg`, clockwise from three o'clock: marks and needles round a dial. */
+export const polar = (deg: number, r: number): Vec => [Math.cos((deg * Math.PI) / 180) * r, Math.sin((deg * Math.PI) / 180) * r]
+
+/** A ring segment about 0 0 between radii r and R, from one angle to another, so a dial's bands can take a fill. */
+export const sector = (r: number, R: number, from: number, to: number) => {
+  const [a, b, c, d] = [polar(from, R), polar(to, R), polar(to, r), polar(from, r)]
+  const big = to - from > 180 ? 1 : 0
+  return `M${a[0]} ${a[1]}A${R} ${R} 0 ${big} 1 ${b[0]} ${b[1]}L${c[0]} ${c[1]}A${r} ${r} 0 ${big} 0 ${d[0]} ${d[1]}Z`
+}
+
+/** A ring segment about c that a needle can drive: drawn as two arcs that each stay under half a turn, so every sweep from
+ * `from` to `to` shares one command list and one set of flags and can be keyed frame by frame. */
+export const arcBand = ([cx, cy]: Vec, r: number, R: number, from: number, to: number) => {
+  const mid = (from + to) / 2
+  const [a, m, b, c, n, d] = [polar(from, R), polar(mid, R), polar(to, R), polar(to, r), polar(mid, r), polar(from, r)].map(([x, y]) => `${cx + x} ${cy + y}`)
+  return `M${a}A${R} ${R} 0 0 1 ${m}A${R} ${R} 0 0 1 ${b}L${c}A${r} ${r} 0 0 0 ${n}A${r} ${r} 0 0 0 ${d}Z`
+}
+
+/** A page standing on the face with its top right corner folded over. PAGE is the contract-sized default. */
+export type Page = { x: number; y: number; w: number; h: number; fold: number }
+export const PAGE: Page = { x: -126, y: -170, w: 236, h: 316, fold: 46 }
+export const page = ({ x, y, w, h, fold }: Page = PAGE, depth = 1): ReadonlyArray<Shape> => [
+  { d: poly([[x, y], [x + w - fold, y], [x + w, y + fold], [x + w, y + h], [x, y + h]], [14, 3, 3, 14, 14]), fill: 'white', depth },
+  { d: poly([[x + w - fold, y], [x + w - fold, y + fold], [x + w, y + fold]], 3), fill: 'grey' },
+]
+
+/** One rack server about 0 0, `w` by `h`: the box, its status light on the left and grille slits on the right. */
+export const serverBox = (w = 132, h = 50, light: Shape['fill'] = 'ok'): ReadonlyArray<Shape> => [
+  { d: rect(-w / 2, -h / 2, w, h, 12), fill: 'white', depth: 0.6 },
+  { d: ellipse(-w / 2 + 20, 0, 7), fill: light, line: 4 },
+  ...[0.18, 0.3, 0.42].map((k): Shape => ({ d: line([w * k, -h / 2 + 14], [w * k, h / 2 - 14]), line: 5 })),
+]
+
+/** One tier of a database cylinder about 0 y: a thick disc, a rim on the top cap, and a light on its band. Stack them
+ * bottom first. DB is the size the first database was drawn at. */
+export const DB = { rx: 62, ry: 24, tall: 2.5 }
+export const dbTier = (y: number, top: boolean, light: Shape['fill'] = 'white', fill: Shape['fill'] = 'main'): ReadonlyArray<Shape> => [
+  { d: ellipse(0, y, DB.rx, DB.ry), fill, depth: DB.tall },
+  ...(top ? [{ d: ellipse(0, y, DB.rx * 0.6, DB.ry * 0.6) } as Shape] : []),
+  { d: rect(-30, y + DB.ry + 14, 44, 14, 7), fill: light, depth: 0.3 },
+]
+
 /** A cloud slab about 0 0, 184 wide, its flat base at y 48. */
 export const CLOUD = 'M-84 48A40 40 0 0 1 -87 -28A54 54 0 0 1 15 -57A48 48 0 0 1 93 -13A33 33 0 0 1 84 48Z'
 
@@ -208,3 +304,12 @@ export const confetti = (parent: string, c: Vec, bits: ReadonlyArray<Bit>, at: n
       shapes: i % 2 ? [{ d: ellipse(c[0], c[1], 9), fill, depth: 0.4 }] : [{ d: pill(c[0] - 16, c[1] - 7, 32, 14), fill, depth: 0.4 }],
     }
   })
+
+/** A bot's head about x y: a rounded square, two eyes and an antenna. Moved here from chatbot-replies. */
+export const botHead = ([x, y]: Vec): ReadonlyArray<Shape> => [
+  { d: line([x, y - 28], [x, y - 42]), line: 5 },
+  { d: ellipse(x, y - 44, 7), fill: 'hot', depth: 0.4 },
+  { d: rect(x - 28, y - 28, 56, 50, 14), fill: 'deep', depth: 0.8 },
+  { d: ellipse(x - 11, y - 4, 7), fill: 'white', line: 4 },
+  { d: ellipse(x + 11, y - 4, 7), fill: 'white', line: 4 },
+]

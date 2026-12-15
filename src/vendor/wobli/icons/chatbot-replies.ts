@@ -1,6 +1,6 @@
 // Chatbot Replies
-import { ellipse, line, pill, rect } from '../engine.ts'
-import { CURSOR, EXT, FACE, LINE, bubble, facePoint, glow, outAndBack, popIn, popScale } from '../parts.ts'
+import { line, pill, rect } from '../engine.ts'
+import { CURSOR, EXT, FACE, LINE, botHead, bubble, facePoint, glow, outAndBack, popIn, popScale } from '../parts.ts'
 import type { Icon, Layer, Shape, Vec } from '../engine.ts'
 
 // A bot has asked something. Three reply chips pop in under its message one after another. The pointer glides to the middle
@@ -21,15 +21,6 @@ const DROP = TAP + 16 // the others shrink away
 const CLEAR = 140 // the chosen chip leaves
 const LEAVE = 128 // the pointer leaves
 const centre = (i: number): Vec => [CHIPS[i] + CHIP_W / 2, CHIP_Y + CHIP_H / 2]
-
-// a bot's head: rounded square, two eyes and an antenna
-const botHead = ([x, y]: Vec): ReadonlyArray<Shape> => [
-  { d: line([x, y - 28], [x, y - 42]), line: 5 },
-  { d: ellipse(x, y - 44, 7), fill: 'hot', depth: 0.4 },
-  { d: rect(x - 28, y - 28, 56, 50, 14), fill: 'deep', depth: 0.8 },
-  { d: ellipse(x - 11, y - 4, 7), fill: 'white', line: 4 },
-  { d: ellipse(x + 11, y - 4, 7), fill: 'white', line: 4 },
-]
 
 const chip = (i: number): Layer => {
   const c = centre(i)
