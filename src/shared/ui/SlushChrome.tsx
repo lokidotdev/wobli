@@ -25,7 +25,7 @@ function Nav() {
     <header className="sticky top-0 z-40 -mb-(--nav-h) h-(--nav-h)">
       <div className={cn(BAND, 'flex h-full items-center justify-between gap-2')}>
         <Link to="/" aria-label={`${site.name} home`} className={cn(GHOST, 'h-10 gap-2 px-2.5 text-[13px] normal-case sm:pr-4')} {...shuffle}>
-          <Logo className="size-5" />
+          <Logo className="size-6" />
           <span className="text-[16px] max-sm:sr-only">
             {[...site.name].map((ch, i) => (
               // the letters of a fixed word: their place is their identity, and the word never changes
