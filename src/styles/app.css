@@ -561,29 +561,29 @@
   }
 }
 
-/* The logo's hover (Logo.tsx, useLogoShuffle): while a mouse is on the link the outline thickens from 1.4 to 2 and the
-   three colours step round the faces, holding on each step. It loops while hovered; on leave the running cycle
-   finishes before data-shuffle is removed, so every colour lands back on its own face. Colour and line weight only,
-   nothing moves, so it also runs under reduced motion. */
-.logo path {
-  transition: stroke-width 220ms ease;
+/* The logo's hover (Logo.tsx, useLogoShuffle): green, yellow and sky run along the ribbon one behind the other, from the
+   left arm to the right, tip to tip, over a blue W that never moves. Each run is a dash on its own copy of the path (pathLength 100,
+   so these numbers are percent of the ribbon), parked before the start at rest, where it paints nothing. The run takes
+   900ms of the letters' 2400ms cycle, then waits past the end. --ease-drawer: off at once under the pointer, then a
+   long glide out. stroke-dashoffset repaints, but only this 24px svg. */
+.logo-run {
+  stroke-dasharray: 15 300;
+  stroke-dashoffset: 19;
 }
-[data-shuffle] .logo path {
-  stroke-width: 2;
-  /* longhands, not the `animation` shorthand: with no name in it the production minifier rewrites it to a zero-length,
-     single run (animation: none), and the shuffle never shows on the deployed site */
-  animation-duration: 2400ms;
-  animation-timing-function: ease;
-  animation-iteration-count: infinite;
+[data-shuffle] .logo-run {
+  animation: logo-run 2400ms calc(var(--i) * 70ms) infinite;
 }
-[data-shuffle] .logo .logo-t { animation-name: logo-shuffle-t; }
-[data-shuffle] .logo .logo-l { animation-name: logo-shuffle-l; }
-[data-shuffle] .logo .logo-r { animation-name: logo-shuffle-r; }
-@keyframes logo-shuffle-t { 0%, 25% { fill: #ffd60a; } 33%, 58% { fill: #34c759; } 66%, 91% { fill: #0a84ff; } 100% { fill: #ffd60a; } }
-@keyframes logo-shuffle-l { 0%, 25% { fill: #0a84ff; } 33%, 58% { fill: #ffd60a; } 66%, 91% { fill: #34c759; } 100% { fill: #0a84ff; } }
-@keyframes logo-shuffle-r { 0%, 25% { fill: #34c759; } 33%, 58% { fill: #0a84ff; } 66%, 91% { fill: #ffd60a; } 100% { fill: #34c759; } }
+@keyframes logo-run {
+  0% { stroke-dashoffset: 19; animation-timing-function: var(--ease-drawer); }
+  37.5%, 100% { stroke-dashoffset: -104; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-shuffle] .logo-run {
+    animation: none;
+  }
+}
 
-/* The nav name rides the same hover: while the logo shuffles, its letters pop up one after another as stickers, the
+/* The nav name rides the same hover: while the colours run, its letters pop up one after another as stickers, the
    way a hero headline letter does under the pointer (palette colour --c, black cut-out outline, tipped by --r). Same
    2400ms cycle, each letter starting --i steps later; every pop is over by 40% of the cycle, so when the logo's cycle
    ends (and data-shuffle goes) every letter is already back at rest. */
