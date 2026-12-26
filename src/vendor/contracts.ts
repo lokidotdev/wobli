@@ -320,3 +320,66 @@ export type ManualSponsorInput = z.input<typeof manualSponsorSchema>
 
 /** POST /v1/sponsors/manage: Dodo emails the sponsor a link to its customer portal (manage the card, cancel). */
 export const manageSchema = z.object({ email: z.email('enter a valid email').max(254) })
+
+/** GET and PUT /v1/admin/pro/pricing: what Wobli Pro costs, in cents before tax. null = that way of paying isn't offered. */
+export const proPricingSchema = z.object({
+  live: z.boolean().default(false), // off, the Pro site says "Not on sale yet" and checkout is refused
+  monthly: centsSchema.nullable().default(null),
+  yearly: centsSchema.nullable().default(null),
+  lifetime: centsSchema.nullable().default(null),
+})
+export type ProPricing = z.infer<typeof proPricingSchema>
+export const proPricingAdminSchema = proPricingSchema.extend({
+  // problems: what the API's environment still lacks to sell Pro; checkout stays closed until it is empty
+  payments: z.object({ mode: z.enum(['test', 'live']), problems: z.array(z.string()) }),
+})
+export type ProPricingAdmin = z.infer<typeof proPricingAdminSchema>
+
+// ── Wobli Pro: SEO ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// Everything the Pro site tells search engines, social previews and AI answer engines. An empty field means "use the built-in
+// text", which only the Pro site knows (it lists them at /seo.json, and the admin panel shows them as placeholders).
+
+/** Link previews need an address other sites can load, so https only. */
+const shareImageSchema = z.union([z.literal(''), httpsSchema]).default('')
+/** The code from "HTML tag" verification: only the content, never the whole tag. */
+const verificationSchema = z.string().trim().regex(/^[\w=-]{0,120}$/, 'only the code inside content="…"').default('')
+const proPageSeoSchema = pageSeoSchema.extend({
+  image: shareImageSchema, // 1200×630
+  index: z.boolean().default(true), // off: noindex, and out of the sitemap
+})
+
+/** GET and PUT /v1/admin/pro/seo. Every field has a default, so {} is valid. */
+export const proSeoSchema = z.object({
+  site: z
+    .object({
+      description: z.string().trim().max(300).default(''), // what Wobli Pro is, in structured data and llms.txt
+      image: shareImageSchema, // for pages without one of their own
+      xHandle: z.string().trim().regex(/^(@?\w{1,15})?$/, 'a handle such as @wobli').transform((s) => s.replace(/^@/, '')).default(''),
+      sameAs: z.array(httpsSchema).max(12).default([]), // the brand's other profiles
+      googleVerification: verificationSchema,
+      bingVerification: verificationSchema,
+    })
+    .prefault({}),
+  pages: z.object({ home: proPageSeoSchema.prefault({}), pricing: proPageSeoSchema.prefault({}) }).prefault({}),
+  drawings: z
+    .object({
+      title: z.string().trim().max(70).default(''), // {name} and {style} are filled in
+      description: z.string().trim().max(170).default(''), // {name}, {style} and {about} are filled in
+      indexPro: z.boolean().default(false), // pages of locked drawings say little, so they stay out of search unless switched on
+      each: z.record(slugSchema, pageSeoSchema).refine((r) => Object.keys(r).length <= 1000, 'too many drawings').default({}),
+    })
+    .prefault({}),
+  /** The home page's questions, also its FAQ structured data and part of llms.txt. Empty: the built-in ones. */
+  questions: z.array(z.object({ ask: z.string().trim().min(1).max(120), answer: z.string().trim().min(1).max(600) })).max(12).default([]),
+  crawlers: z
+    .object({
+      index: z.boolean().default(true), // off: the whole site asks to be left out of search
+      aiSearch: z.boolean().default(true), // AI answer engines that read a page to cite it
+      aiTraining: z.boolean().default(true), // crawlers that collect pages to train models
+    })
+    .prefault({}),
+  llms: z.string().trim().max(4000).default(''), // extra Markdown at the end of llms.txt
+})
+export type ProSeo = z.infer<typeof proSeoSchema>
+export const proSeoAdminSchema = z.object({ seo: proSeoSchema, updatedAt: z.iso.datetime().nullable() })
+export type ProSeoAdmin = z.infer<typeof proSeoAdminSchema>
